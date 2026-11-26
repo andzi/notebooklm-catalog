@@ -5,6 +5,7 @@ const normalize = (value) => String(value ?? "").normalize("NFD").replace(/[\u03
 const label = (value) => String(value ?? "").replaceAll("_", " ").replace(/\b\w/g, c => c.toUpperCase());
 const unique = (values) => [...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
 const sourceTypes = (r) => [...new Set((r.sources || []).map(s => s.source_type))];
+const sourceCount = (r) => (r.sources || []).length;
 const searchable = (r) => normalize(JSON.stringify(r));
 function populate(id, values, firstLabel) {
   const el=$(id); const current=el.value;
@@ -21,7 +22,7 @@ function accessState(r) {
   return {text:"Access unknown", cls:"unverified"};
 }
 function renderStats() {
-  const sources=state.all.reduce((n,r)=>n+(r.sources||[]).length,0);
+  const sources=state.all.reduce((n,r)=>n+sourceCount(r),0);
   const categories=new Set(state.all.flatMap(r=>r.categories||[])).size;
   $("stats").innerHTML = [
     [state.all.length.toLocaleString(),"notebooks"],
@@ -46,6 +47,8 @@ function applyFilters() {
   const sort=$("sort-filter").value;
   if(sort==="title") list.sort((a,b)=>a.title.localeCompare(b.title));
   else if(sort==="creator") list.sort((a,b)=>(a.creator||"").localeCompare(b.creator||"")||a.title.localeCompare(b.title));
+  else if(sort==="sources-desc") list.sort((a,b)=>sourceCount(b)-sourceCount(a)||a.title.localeCompare(b.title));
+  else if(sort==="sources-asc") list.sort((a,b)=>sourceCount(a)-sourceCount(b)||a.title.localeCompare(b.title));
   else if(sort==="verified") list.sort((a,b)=>(b.last_verified||"").localeCompare(a.last_verified||"")||a.title.localeCompare(b.title));
   else if(q) list.sort((a,b)=>score(b,q)-score(a,q)||a.title.localeCompare(b.title));
   else list.sort((a,b)=>a.title.localeCompare(b.title));
@@ -62,10 +65,9 @@ function renderCard(r) {
   const link = r.canonical_url && r.publication_status!=="withheld" && r.status!=="rejected"
     ? `<a class="open-link" href="${escapeHtml(r.canonical_url)}" target="_blank" rel="noreferrer">Open notebook ↗</a>`
     : `<span class="open-link disabled">Notebook link withheld</span>`;
-  const missing=(r.completeness?.missing_fields||[]);
   const quality=r.quality ? "Assessed" : "Not assessed";
   const sources=(r.sources||[]).map(s=>`<li><span class="source-kind">${escapeHtml(label(s.source_type))}</span><a href="${escapeHtml(s.source_url)}" target="_blank" rel="noreferrer">${escapeHtml(s.source_url)}</a><time>${escapeHtml(s.accessed_date||"Date unknown")}</time></li>`).join("");
-  const sourceBlock=sources ? `<details class="sources"><summary>Sources and provenance · ${r.sources.length}</summary><ul>${sources}</ul></details>` : "";
+  const sourceBlock=sources ? `<details class="sources"><summary>Sources and provenance · ${sourceCount(r)}</summary><ul>${sources}</ul></details>` : "";
   const rawMetadata = Object.fromEntries(Object.entries(r).filter(([key]) => key !== "sources"));
   const metadata=`<details class="metadata"><summary>All recorded metadata fields</summary><pre>${escapeHtml(JSON.stringify(rawMetadata,null,2))}</pre></details>`;
   return `<article class="notebook-card">
@@ -75,7 +77,7 @@ function renderCard(r) {
     <p class="description">${escapeHtml(r.description||"No description recorded.")}</p>
     <div class="tags">${cats}${keywords}</div>
     <div class="card-facts"><span>Publication: <b>${escapeHtml(label(r.publication_status))}</b></span><span>Quality: <b>${quality}</b></span></div>
-    <div class="card-actions">${link}<span class="source-count">${(r.sources||[]).length} source(s)</span></div>
+    <div class="card-actions">${link}<span class="source-count">${sourceCount(r)} source(s)</span></div>
     ${sourceBlock}${metadata}
   </article>`;
 }
@@ -84,7 +86,7 @@ function renderPagination(totalPages) {
   if(totalPages<=1){nav.innerHTML="";return;}
   const start=Math.max(1,state.page-2),end=Math.min(totalPages,start+4);
   let html=`<button data-page="${state.page-1}" ${state.page===1?"disabled":""}>←</button>`;
-  for(let p=start;p<=end;p++) html+=`<button data-page="${p}" class="${p===state.page?"active":""}>${p}</button>`;
+  for(let p=start;p<=end;p++) html+=`<button data-page="${p}" class="${p===state.page?"active":""}">${p}</button>`;
   html+=`<button data-page="${state.page+1}" ${state.page===totalPages?"disabled":""}>→</button>`;
   nav.innerHTML=html;
   nav.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{state.page=Number(b.dataset.page);render();window.scrollTo({top:$("results-grid").offsetTop-24,behavior:"smooth"});}));
