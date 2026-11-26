@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A searchable discovery index of NotebookLM and Gemini Notebook links collected from documented public sources.">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>NotebookLM Catalog — Discovery Index</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="NotebookLM Catalog home">
+      <span class="brand-mark">N</span>
+      <span><strong>NotebookLM Catalog</strong><small>Public discovery index</small></span>
+    </a>
+    <a class="github-link" href="https://github.com/andzi/notebooklm-catalog" target="_blank" rel="noreferrer">GitHub ↗</a>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">OPEN DIRECTORY · COMMUNITY DISCOVERY</p>
+      <h1>Find a notebook.<br><span>Follow an idea.</span></h1>
+      <p class="intro-copy">A searchable index of NotebookLM / Gemini Notebook resources collected from official, creator, community and web sources.</p>
+      <div class="stats" id="stats" aria-live="polite"><div class="stat"><strong>—</strong><span>notebooks</span></div><div class="stat"><strong>—</strong><span>sources</span></div><div class="stat"><strong>—</strong><span>categories</span></div></div>
+    </section>
+    <section class="notice" aria-label="Important catalogue note">
+      <span class="notice-icon">ⓘ</span>
+      <p><strong>Discovery index, not a verification badge.</strong> Records are shown with their stored status. Many links have not been independently checked and may require access or no longer work. Inclusion does not mean a notebook is currently Public, safe, accurate or quality-reviewed.</p>
+    </section>
+    <section class="catalog-layout">
+      <aside class="filters" aria-label="Search filters">
+        <div class="filter-head"><h2>Filters</h2><button id="reset-filters" class="text-button" type="button">Reset</button></div>
+        <label class="field-label" for="category-filter">Category</label>
+        <select id="category-filter"><option value="">All categories</option></select>
+        <label class="field-label" for="language-filter">Language</label>
+        <select id="language-filter"><option value="">All languages</option></select>
+        <label class="field-label" for="status-filter">Record status</label>
+        <select id="status-filter"><option value="">All statuses</option></select>
+        <label class="field-label" for="source-filter">Discovery source</label>
+        <select id="source-filter"><option value="">All source types</option></select>
+        <label class="field-label" for="publication-filter">Publication status</label>
+        <select id="publication-filter"><option value="">All publication states</option></select>
+        <div class="filter-foot">All filters apply to the complete dataset, not just the current page.</div>
+      </aside>
+      <section class="results">
+        <div class="search-row">
+          <label class="search-box" for="search-input"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search titles, creators, topics, keywords…" autocomplete="off"><kbd>/</kbd></label>
+          <label class="sort-box"><span>Sort</span><select id="sort-filter"><option value="relevance">Relevance</option><option value="title">Title A–Z</option><option value="creator">Creator A–Z</option><option value="verified">Recently checked</option></select></label>
+        </div>
+        <div class="result-meta"><p id="result-count">Loading catalogue…</p><label class="page-size">Show <select id="page-size"><option>24</option><option>48</option><option>96</option></select></label></div>
+        <div id="results-grid" class="results-grid" aria-live="polite"></div>
+        <div id="empty-state" class="empty-state" hidden><strong>No notebooks match these filters.</strong><span>Try a broader search or reset the filters.</span></div>
+        <nav id="pagination" class="pagination" aria-label="Results pages"></nav>
+      </section>
+    </section>
+    <footer class="site-footer">
+      <span>NotebookLM Catalog · Data snapshot: 26 November 2026</span>
+      <span>Collected through documented discovery channels · Not exhaustive</span>
+    </footer>
+  </main>
+</body>
+</html>
